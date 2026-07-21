@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BurnTool</title>
+    <base id="app-base" href="/" />
+    <script>
+      (function (location) {
+        const basePath = location.pathname.endsWith("/")
+          ? location.pathname
+          : `${location.pathname.slice(0, location.pathname.lastIndexOf("/") + 1)}`;
+        document.querySelector("#app-base").setAttribute("href", basePath);
+
+        window.addEventListener("vite:preloadError", (event) => {
+          event.preventDefault();
+        });
+
+        if (location.search.startsWith("?/")) {
+          const restoredPath = location.search
+            .slice(2)
+            .split("&")
+            .map((part) => part.replace(/~and~/g, "&"))
+            .join("?");
+
+          window.history.replaceState(
+            null,
+            "",
+            `${location.pathname}${restoredPath}${location.hash}`,
+          );
+        }
+      })(window.location);
+    </script>
+    <script defer src="./start-block-settings.js"></script>
+    <script type="module" crossorigin src="./assets/index-DYb0XcLX.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B6VCboLO.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>

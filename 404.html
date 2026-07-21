@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>正在打开 BurnTool…</title>
+    <script>
+      (async function redirectToApp() {
+        const location = window.location;
+        const firstPathSegment = location.pathname.split("/").filter(Boolean)[0];
+        const candidates = [firstPathSegment ? `/${firstPathSegment}/` : "/", "/"]
+          .filter((value, index, values) => values.indexOf(value) === index);
+
+        let basePath = "/";
+        for (const candidate of candidates) {
+          try {
+            const response = await fetch(`${candidate}index.html`, {
+              cache: "no-store",
+            });
+            const html = await response.text();
+            if (
+              response.ok &&
+              html.includes('id="app"') &&
+              html.includes("start-block-settings.js")
+            ) {
+              basePath = candidate;
+              break;
+            }
+          } catch {
+            // Continue with the next possible Pages base path.
+          }
+        }
+
+        const routePath = location.pathname
+          .slice(basePath.length)
+          .replace(/^\/+/, "")
+          .replace(/&/g, "~and~");
+        const query = location.search
+          ? `&${location.search.slice(1).replace(/&/g, "~and~")}`
+          : "";
+
+        location.replace(
+          `${location.origin}${basePath}?/${routePath}${query}${location.hash}`,
+        );
+      })();
+    </script>
+  </head>
+  <body>
+    <p>正在打开 BurnTool…</p>
+  </body>
+</html>
